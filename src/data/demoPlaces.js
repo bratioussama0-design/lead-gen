@@ -103,7 +103,7 @@ function toPlace(template, cityItem, area, cityIndex, sequence) {
     category: template.category,
     address: `${template.street}, ${neighborhood}, ${cityItem.label}, Maroc`,
     phone: `05 00 00 ${lineA} ${lineB}`,
-    phoneHref: `+2125000000${lineA}${lineB}`.slice(0, 13),
+    phoneHref: `+212500000${lineA}${lineB}`,
     website: template.website ? 'https://example.com' : '',
     rating: Math.round((template.rating + ratingShift) * 10) / 10,
     reviews: template.reviews + cityIndex * 11,
