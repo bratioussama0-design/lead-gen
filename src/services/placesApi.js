@@ -2,7 +2,6 @@ const GLOBAL_TEMPLATES = [
   {
     prefix: "Atlas",
     street: "120 Market St",
-    cityDefault: "San Francisco, CA",
     phone: "+1 415-555-0142",
     domain: "atlas-global.example",
     rating: 4.7,
@@ -11,7 +10,6 @@ const GLOBAL_TEMPLATES = [
   {
     prefix: "Horizon",
     street: "450 Broadway",
-    cityDefault: "New York, NY",
     phone: "+1 212-555-0194",
     domain: "horizon-hub.example",
     rating: 4.5,
@@ -20,7 +18,6 @@ const GLOBAL_TEMPLATES = [
   {
     prefix: "Vanguard",
     street: "88 King St",
-    cityDefault: "Toronto, ON",
     phone: "+1 416-555-0177",
     domain: "vanguard-co.example",
     rating: 4.6,
@@ -29,7 +26,6 @@ const GLOBAL_TEMPLATES = [
   {
     prefix: "Meridian",
     street: "210 George St",
-    cityDefault: "Sydney, NSW",
     phone: "+61 2-5550-0163",
     domain: "meridian-group.example",
     rating: 4.4,
@@ -38,7 +34,6 @@ const GLOBAL_TEMPLATES = [
   {
     prefix: "Apex",
     street: "14 High Holborn",
-    cityDefault: "London",
     phone: "+44 20-7946-0120",
     domain: "apex-studio.example",
     rating: 4.8,
