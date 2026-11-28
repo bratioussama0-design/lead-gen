@@ -1,70 +1,78 @@
-# Lead Gen
+# Morocco Places Finder
 
-Find, clean, and export targeted B2B leads without manual searching or messy spreadsheets.
-
-**Input** a niche (pharmacy, agency, clinic…) and a location (Marrakesh, Casablanca…)
-→ **Logic** fetch, normalize, deduplicate, filter
-→ **Output** a clean leads table with CSV export.
+A React web app to find **any place listed on Google Maps in Morocco**: pharmacies, agencies, clinics, restaurants & cafés, banks, repair services, shops, or any custom search. It works for every Moroccan city (Casablanca, Rabat, Marrakesh, Tangier, Agadir, Fes, Meknes, Oujda, Kenitra, Tetouan, Laayoune, El Jadida, Beni Mellal, Nador, Safi and more), plus an **All Morocco** option and neighborhood selection for the biggest cities.
 
 ## Features
 
-- Google Places API (New) integration, with a built-in **mock fallback** when no key is set
-- Normalization of names, addresses, phones, and URLs
-- Deduplication by ID, phone number, and name + address (missing details are merged)
-- Closed businesses removed automatically
-- Live filters (text, has phone, has website, min rating) and sorting
-- CSV export (Excel-friendly UTF-8, protected against formula injection)
+- Google Places API (New) **Text Search**, scoped to Morocco (`regionCode: "MA"` + a Morocco bounding box + an address check). Up to 60 results per search.
+- City selector grouped by the 12 regions, optional neighborhoods, and quick category chips (Pharmacies, Agencies, Clinics, Restaurants & Cafés, Banks & Services, Custom Search).
+- **OPEN / CLOSED** badge computed in real time using Morocco time (`Africa/Casablanca`) from the place's schedule, refreshed every minute.
+- **Night duty / open late (7irasa layliya)** detection, based on real data only:
+  - open 24 hours (a 24/7 schedule, or 24 hours today),
+  - "garde" / "24/24" / "24/7" / Arabic keywords in the place name or category,
+  - closing after 22:00 or after midnight tonight, or currently inside an overnight shift.
+- **Open now** and **Night duty / open late** filters, text filter, sorting (relevance, open first, rating, reviews, name).
+- Each card shows name, category, status badges, address, today's hours, clickable phone, website, rating and a direct **Open in Google Maps** button.
+- **Export CSV** of the currently visible results.
+- **Demo mode**: when no API key is set, the app shows clearly labeled sample data (placeholder businesses and phone numbers). Nothing in demo mode is a real business.
 
-## Getting started
-
-```bash
-npm install
-cp .env.example .env.local   # optional: leave the key empty to use mock data
-npm start
-```
-
-Open http://localhost:3000.
-
-## Configuration
-
-| Variable | Description |
-| --- | --- |
-| `REACT_APP_GOOGLE_PLACES_API_KEY` | Google Places API (New) key. Optional; mock data is used if empty. |
-
-Enable **Places API (New)** and billing in Google Cloud Console to use real data.
-
-## Security
-
-- Never commit `.env` or `.env.local`. They are listed in `.gitignore`; only `.env.example` is tracked.
-- Anything prefixed `REACT_APP_` is **bundled into the browser build and visible to users**. Before deploying:
-  - Restrict the key to your domain (HTTP referrers) and to *Places API (New)* only.
-  - Set a quota and budget alert in Google Cloud.
-  - For production, move the call behind a small backend or serverless proxy that holds the key, and point `src/services/placesApi.js` at it.
-- Rotate the key immediately if it is ever committed.
+> Night-duty detection depends on the opening hours Google has for each place. A pharmacy that only works a night shift on a rota may not be flagged if Google doesn't list those hours. Always call to confirm for urgent needs.
 
 ## Project structure
 
 ```
-public/index.html             HTML shell
-src/index.js                  React entry point
-src/App.jsx                   UI and state
-src/services/placesApi.js     Places API calls + mock fallback
-src/utils/leadHelpers.js      Normalization, dedupe, filters, sorting, CSV
+public/index.html                  Page title, meta tags, root container
+src/index.js                       React entry point
+src/App.jsx, src/App.css           State, search, filtering, sorting, layout
+src/components/SearchBar.jsx       Query, city, neighborhood, chips, toggles
+src/components/PlaceCard.jsx       Place card / badges / links
+src/data/moroccoCities.js          Cities, regions, neighborhoods, category presets
+src/data/demoPlaces.js             Sample data used only in demo mode
+src/services/googlePlacesMorocco.js  Places API (New) Text Search + demo fallback
+src/utils/openingHours.js          Open/closed + night-duty logic (Africa/Casablanca)
+src/utils/csv.js                   CSV export
 ```
 
-## Scripts
+## Run locally
 
-- `npm start`: development server
-- `npm run build`: production build in `build/`
+```bash
+npm install
+cp .env.example .env.local   # then paste your key after the = sign
+npm start                    # http://localhost:3000
+npm run build                # production build (output in build/)
+```
 
-## Cost note
+Without a key the app starts in **demo mode**.
 
-Text Search requests that return phone, website, and rating fields are billed at a higher
-Places SKU. The service caps each search at 3 pages (60 results) via `MAX_PAGES` in
-`placesApi.js`.
+## Get and restrict your Google API key
 
-## Roadmap
+1. Open [Google Cloud Console](https://console.cloud.google.com/) and create or select a project.
+2. **Billing**: link a billing account (required for Places API).
+3. **APIs & Services → Library** → search for **Places API (New)** → **Enable**. (This is the newer API; the legacy "Places API" is not the same.)
+4. **APIs & Services → Credentials → Create credentials → API key**.
+5. Open the key and set **Application restrictions → Websites (HTTP referrers)**. Add:
+   - `http://localhost:3000/*`
+   - `https://YOUR-PROJECT.vercel.app/*`
+   - `https://YOUR-CUSTOM-DOMAIN/*` (if you have one)
+   - For Vercel preview deployments, a pattern such as `https://lead-gen-*.vercel.app/*` (adjust to your deployment URLs).
+6. Set **API restrictions → Restrict key → Places API (New)** only.
+7. **Save**. Changes can take a few minutes to apply.
+8. Recommended: under **APIs & Services → Places API (New) → Quotas**, set a daily request cap, and create a **budget alert** in Billing. Text Search requests that return phone numbers, websites, ratings and opening hours are billed at a higher SKU, so check Google's current pricing.
 
-- Backend proxy for the API key
-- Saved searches and lead lists
-- Email/contact enrichment
+> **Important:** `REACT_APP_*` variables are embedded in the browser bundle, so the key is visible to anyone who opens the site. The referrer + API restrictions above are what protect it. For stronger protection (hiding the key completely), call Google from a small server or Vercel serverless function instead.
+
+## Deploy on Vercel
+
+1. Import the GitHub repository in Vercel. The framework preset is **Create React App** (build command `npm run build`, output directory `build`).
+2. **Settings → Environment Variables** → add:
+   - **Name:** `REACT_APP_GOOGLE_PLACES_API_KEY`
+   - **Value:** your restricted API key
+   - **Environments:** Production, Preview and Development
+3. **Redeploy.** Create React App inlines environment variables at build time, so a new deployment is required after adding or changing the key.
+4. Make sure the final Vercel URL is in the key's allowed referrers (step 5 above).
+
+## Troubleshooting
+
+- **"DEMO MODE" banner on production**: the variable is missing, misspelled, or you haven't redeployed since adding it.
+- **403 error**: Places API (New) not enabled, billing not active, or the site's URL is not in the key's referrer list.
+- **429 error**: quota exceeded. Raise or wait for the quota to reset.

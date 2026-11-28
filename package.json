@@ -1,8 +1,8 @@
 {
   "name": "lead-gen",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
-  "description": "Find, clean, and export targeted B2B leads by niche and location.",
+  "description": "Morocco-wide Google Maps places & business finder with live open/closed and night-duty (7irasa layliya) detection.",
   "dependencies": {
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
